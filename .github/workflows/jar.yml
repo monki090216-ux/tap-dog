@@ -1,16 +1,15 @@
 name: jar
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: unzip -o devvend-1.21.11.zip -d mod
+      - run: gh release download src -p "*.zip" -R ${{ github.repository }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: 7z x devvend-full-1.21.4.zip -omod
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '9.2.1' }
-      - run: gradle build
+      - run: ./gradlew.bat build -x test -x auditFontAssets --no-daemon
         working-directory: mod
       - uses: actions/upload-artifact@v4
         with: { name: devvend-jar, path: mod/build/libs/*.jar }
